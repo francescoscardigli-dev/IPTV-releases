@@ -101,14 +101,23 @@ PAGE = <<'HTML'
     return n.filter(function(k,i){return /hisense|vidaa|omi_|jhk|hiBrowser/i.test(k)&&n.indexOf(k)===i;}).sort();});
   // Eccezione: queste letture senza parametri. Gli identificativi univoci sono esclusi.
   r.sistema={};
-  ['Hisense_GetBrand','Hisense_GetModelName','Hisense_GetFirmWareVersion','Hisense_GetOSVersion','Hisense_GetApiVersion','Hisense_GetCountryCode'].forEach(function(k){
+  ['Hisense_GetBrand','Hisense_GetModelName','Hisense_GetFirmWareVersion','Hisense_GetOSVersion','Hisense_GetApiVersion','Hisense_GetCountryCode',
+   'Hisense_GetChipSetName','Hisense_GetChromiumVersion','Hisense_GetPanelResolution','Hisense_GetResolution','Hisense_GetNetType',
+   'Hisense_GetSupportForHDR','Hisense_GetSupportForDolbyAtmos','Hisense_GetTunerSupport','Hisense_GetIsHotelMode','Hisense_GetWolEnable',
+   'Hisense_GetAdTargetEnable','Hisense_GetEulaAdEnable'].forEach(function(k){
     if(typeof window[k]==='function'){try{r.sistema[k]=clean(window[k]());}catch(e){r.sistema[k]='errore: '+e.message;}}});
+  // Pubblicita' mirata: segnaliamo solo SE un identificativo esiste, mai il suo valore.
+  if(typeof window.Hisense_GetAdsID==='function'){try{r.sistema.adIdPresente=String(window.Hisense_GetAdsID()||'').length>0;}catch(e){r.sistema.adIdPresente='errore';}}
   r.tasti=[];
   document.addEventListener('keydown',function(e){
-    var k=e.keyCode+' '+(e.key||'');
-    if(r.tasti.indexOf(k)<0&&r.tasti.length<60)r.tasti.push(k);
-    clearTimeout(timer);timer=setTimeout(send,400);
-  });
+    var code=e.keyCode||e.which;
+    // Impedisce lo scorrimento della pagina cosi' le frecce vengono registrate. INDIETRO resta libero.
+    if(code!==8&&code!==461&&code!==10009)e.preventDefault();
+    var k=code+' '+(e.key||'');
+    if(r.tasti.indexOf(k)<0&&r.tasti.length<80)r.tasti.push(k);
+    document.getElementById('s').textContent='Tasti registrati: '+r.tasti.length+' - premi INDIETRO per ultimo';
+    clearTimeout(timer);timer=setTimeout(send,500);
+  },true);
   send();
 })();
 </script></body></html>
